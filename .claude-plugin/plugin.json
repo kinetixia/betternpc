@@ -1,0 +1,10 @@
+{
+  "name": "betternpc",
+  "displayName": "BetterNPC",
+  "version": "0.1.0",
+  "description": "Persistent residents for Ruckus towns with daily routines, witnesses, traffic reactions and optional prerecorded Polish speech.",
+  "author": { "name": "Kinetixia" },
+  "repository": "https://github.com/kinetixia/betternpc",
+  "license": "MIT",
+  "keywords": ["npc", "games", "simulation", "web", "elevenlabs"]
+}

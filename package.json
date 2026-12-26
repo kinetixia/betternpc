@@ -1,0 +1,15 @@
+{
+  "name": "betternpc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": "./web/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "voices": "node src/voices.mjs"
+  }
+}
