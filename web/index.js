@@ -14,7 +14,9 @@ const aim = (p, q) => Math.atan2(p.x - q.x, p.z - q.z)
 const point = ({ x, z }) => ({ x, z })
 
 export class Neighbours {
-  constructor(town, { count = 24, seed = 1, onLine = () => {}, traffic = () => [], range = 90 } = {}) {
+  constructor(town, { count = 24, seed = 1, onLine = () => {}, traffic = () => [], range = 90, names: roster = names, lines: phrases = {} } = {}) {
+    this.lines = { ...lines, ...phrases }
+    if (!roster?.length) roster = names
     this.town = town
     this.onLine = onLine
     this.traffic = traffic
@@ -40,7 +42,7 @@ export class Neighbours {
       const start = n < 0 ? home : { x: town.grid.x(n), z: town.grid.z(n) }
       return {
         id: 'resident-' + i,
-        name: names[i % names.length],
+        name: roster[i % roster.length],
         voice: i % 2,
         ...start,
         home,
@@ -67,7 +69,13 @@ export class Neighbours {
       const source = Number.isFinite(e.x) ? e : town.who(e.who)
       if (!source) return
       for (const p of this.people) {
-        if (distance(p, source) > 28 || !this.sees(p, source)) continue
+        if (
+          distance(p, source) > 28 ||
+          !this.sees(p, source) ||
+          (distance(p, source) > 1.3 && Math.cos(aim(p, source) - p.angle) < 0.32) ||
+          town.observes?.({ ...p, a: p.angle }, source.x, source.z) === false
+        )
+          continue
         p.memory.push({ who: e.who, day: town.day, kind: e.kind, time: this.time })
         if (p.memory.length > 8) p.memory.shift()
         p.fear = this.time + 6 + 6 * p.caution
@@ -118,7 +126,7 @@ export class Neighbours {
     p.pause = this.time + 2.6
     p.angle = aim(p, eye)
     p.speed = 0
-    const event = { id: p.id, name: p.name, voice: p.voice, key, text: lines[key] }
+    const event = { id: p.id, name: p.name, voice: p.voice, key, text: this.lines[key] }
     this.onLine(event)
     return event
   }
@@ -181,7 +189,7 @@ export class Neighbours {
       }
       if (danger) {
         if (d < 6 && p.speed > 0.5 && (p.warned ?? -10) + 8 < this.time) {
-          this.onLine({ id: p.id, name: p.name, voice: p.voice, key: 'warn', text: lines.warn })
+          this.onLine({ id: p.id, name: p.name, voice: p.voice, key: 'warn', text: this.lines.warn })
           p.warned = this.time
         }
         p.speed = 0
@@ -220,3 +228,7 @@ export function dialogue({ manifest = {}, subtitle = () => {}, audio = (src) => 
     current.play().catch(() => {})
   }
 }
+
+export { TownResidents, lineSlot, counterStyle, localLines } from './live.js'
+export { checkoutCue, checkoutPoses, lookAtCounter } from './checkout.js'
+export { CrowdBudget } from './budget.js'

@@ -35,3 +35,28 @@ npm run voices -- ../ferret/.ferret/town/voices
 The HTTP demo loads voices/manifest.json with the voices query parameter. A missing clip falls back to subtitles. A missing second voice uses the first voice. The standalone HTML uses subtitles. No model or secret is shipped to the browser. The speech test uses a mock response.
 
 Run `npm test` with Node 20 or newer. No packages are required.
+
+## Integrating an existing cast (0.2.0)
+
+Choose one owner for each actor. Use Neighbours for a new population or TownResidents when the Ruckus Town already spawns people. The adapter borrows Town actors and never creates a second group, case or emergency call. It listens to confirmed observations and register incidents. Town handles the crime, the stolen goods and the police.
+
+```js
+import { TownResidents, CrowdBudget, checkoutPoses, lookAtCounter } from './betternpc/web/index.js'
+const residents = new TownResidents(town, {
+  onLine: line => subtitle(line.name, line.text),
+  sameSpace: (a, b) => roomAt(a) === roomAt(b),
+  clear: (a, b) => unobstructed(a, b)
+})
+const budget = new CrowdBudget({ maxNear: 5 })
+residents.bind(place, [clerk, ...customers])
+// In the interaction handler
+residents.talk(player)
+// After the base animation, use a separate state object per actor
+const cue = residents.cue(actor, player)
+model.update(actor, spot, dt, distance, cue?.pose)
+lookAtCounter(headBone, state, cue, dt)
+```
+
+Pass checkoutPoses as extraPoses to Ruckus kimpactModels. Set up the roster before clothing the models. lineSlot(counter,front,index,attempt) proposes positions in metres for a queue. Check room bounds, collision and spacing before adding an actor. Bind with a false third argument for ordinary stores without a queue. Call traffic({ x, z, vx, vz }) with velocity in m/s to warn about an approaching car. Unbind a store by ID when unloading. Call dispose on scene shutdown. Rebind restored actors after loading Town. Clerk familiarity is stored in Town memory by place. Street conversations last for the lifetime of that actor. Live dialogue uses the localLines dictionary and works without audio or a service.
+
+Both population modes accept a names array and a lines dictionary. Neighbours keeps the original Polish voice pack as fallback. TownResidents accepts strings or functions of (actor, town) for each line. Its hooks nameOf(actor) and style(slot, actor, place) allow a custom cast. Tune talkRange and sightRange in metres, halfFov in radians and memorySeconds in game time. Each resident keeps a bounded history for maxVisitors different player IDs (16 by default). Keep stable player IDs across reloads.

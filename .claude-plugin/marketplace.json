@@ -2,6 +2,6 @@
   "name": "betternpc",
   "owner": { "name": "Kinetixia" },
   "plugins": [
-    { "name": "betternpc", "version": "0.1.0", "source": "./", "category": "development", "description": "Persistent residents and Polish voice lines for Ruckus towns." }
+    { "name": "betternpc", "version": "0.2.0", "source": "./", "category": "development", "description": "Persistent residents, gestures and localizable dialogue for Ruckus towns." }
   ]
 }
